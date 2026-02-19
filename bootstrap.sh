@@ -8,6 +8,9 @@ cat <<EOF > shell
 
 
 if [ "\$1" == "" ]; then
+  export COFFEA_IMAGE=/cvmfs/unpacked.cern.ch/gitlab-registry.cern.ch/cms-analysis/general/pocketcoffea:lxplus-el9-latest
+  export COFFEA_IMAGE_FULL=\$(realpath \${COFFEA_IMAGE})
+  echo "Entering default singularity image: $COFFEA_IMAGE"
   echo "We no longer have a default image. Please specify a coffea image."
   echo "Good choices would be:"
   echo " - coffeateam/coffea-dask-almalinux8:latest (for coffea CalVer)"
@@ -19,12 +22,12 @@ if [ "\$1" == "" ]; then
   exit 1
 else
   export COFFEA_IMAGE=\$1
-  export COFFEA_IMAGE_FULL=\$(realpath /cvmfs/unpacked.cern.ch/registry.hub.docker.com/\${COFFEA_IMAGE})
+  export COFFEA_IMAGE_FULL=\$(realpath \${COFFEA_IMAGE})
 fi
 
 export APPTAINER_BINDPATH=${APPTAINER_BINDPATH}${APPTAINER_BINDPATH:+,}/uscmst1b_scratch,/cvmfs,/cvmfs/grid.cern.ch/etc/grid-security:/etc/grid-security,${LPC_CONDOR_CONFIG},${LPC_CONDOR_LOCAL}:${LPC_CONDOR_LOCAL}.orig,.cmslpc-local-conf:${LPC_CONDOR_LOCAL}
 
-APPTAINER_SHELL=\$(which bash) apptainer exec -B \${PWD}:/srv --pwd /srv \\
+APPTAINER_SHELL=\$(which bash) apptainer exec -B \${PWD}:/srv -B /uscms/home/\${USER} --pwd /srv \\
   \$COFFEA_IMAGE_FULL /bin/bash --rcfile /srv/.bashrc
 EOF
 
@@ -44,7 +47,7 @@ install_env() {
   export TMPDIR=\$(mktemp -d -p .)
   .env/bin/python -m ipykernel install --user
   rm -rf \$TMPDIR && unset TMPDIR
-  .env/bin/python -m pip install -q git+https://github.com/CoffeaTeam/lpcjobqueue.git@v\${LPCJQ_VERSION}
+  .env/bin/python -m pip install -q git+https://github.com/PocketCoffea/lpcjobqueue.git@v\${LPCJQ_VERSION}
   echo "done."
   set +e
 }
@@ -59,7 +62,7 @@ unset GREP_OPTIONS
 [[ -d .env ]] || install_env
 source .env/bin/activate
 alias pip="python -m pip"
-pip show lpcjobqueue 2>/dev/null | grep -q "Version: \${LPCJQ_VERSION}" || pip install -q git+https://github.com/CoffeaTeam/lpcjobqueue.git@v\${LPCJQ_VERSION}
+pip show lpcjobqueue 2>/dev/null | grep -q "Version: \${LPCJQ_VERSION}" || pip install -q git+https://github.com/PocketCoffea/lpcjobqueue.git@v\${LPCJQ_VERSION}
 EOF
 
 chmod u+x shell .bashrc .cmslpc-local-conf
