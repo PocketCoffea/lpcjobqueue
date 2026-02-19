@@ -11,15 +11,6 @@ if [ "\$1" == "" ]; then
   export COFFEA_IMAGE=/cvmfs/unpacked.cern.ch/gitlab-registry.cern.ch/cms-analysis/general/pocketcoffea:lxplus-el9-latest
   export COFFEA_IMAGE_FULL=\$(realpath \${COFFEA_IMAGE})
   echo "Entering default singularity image: $COFFEA_IMAGE"
-  echo "We no longer have a default image. Please specify a coffea image."
-  echo "Good choices would be:"
-  echo " - coffeateam/coffea-dask-almalinux8:latest (for coffea CalVer)"
-  echo " - coffeateam/coffea-base-almalinux8:latest (for coffea 0.7)"
-  echo "All options can be enumerated by looking at either"
-  echo " https://hub.docker.com/repositories/coffeateam"
-  echo "or"
-  echo " ls /cvmfs/unpacked.cern.ch/registry.hub.docker.com/coffeateam"
-  exit 1
 else
   export COFFEA_IMAGE=\$1
   export COFFEA_IMAGE_FULL=\$(realpath \${COFFEA_IMAGE})
